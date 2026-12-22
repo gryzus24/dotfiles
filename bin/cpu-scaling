@@ -129,12 +129,12 @@ def write_cpu_idle() -> None:
               f'DRIVER    = {driver}\n')
 
 class Cpus:
-    CB_SCALING      = 2
-    CB_GOVERNOR     = 3
-    CB_EPP          = 4
-    CB_EPB          = 5
-    CB_ONLINE       = 6
-    CB_AMD_BOOST    = 7
+    CB_SCALING   = 2
+    CB_GOVERNOR  = 3
+    CB_EPP       = 4
+    CB_EPB       = 5
+    CB_ONLINE    = 6
+    CB_AMD_BOOST = 7
 
     __slots__ = ('amd', 'nr_cpus', 'govs_active', 'govs_avail',
                  'epps_active', 'epps_avail', 'active_callbacks')
@@ -148,8 +148,8 @@ class Cpus:
             header.extend(['BOOST', 'PREFCORE', 'RANK'])
         align = [len(x) for x in header]
 
-        govs_active = set()
-        epps_active = set()
+        govs_active: set[str] = set()
+        epps_active: set[str] = set()
 
         prefcore_ranks = []
 
@@ -251,10 +251,23 @@ class Cpus:
         indent = len('GOVERNORS = ') * ' '
         wrap_width = len(header) - len(indent)
 
+        epps_active_fixup = set()
+        for epp in self.epps_active:
+            # Remove the `(profile:<name>)` part from `dynamic(profile:<name>)`.
+            # `epps_avail` uses the general "dynamic" name for the setting,
+            # but querying `epps_active` provides more information about the
+            # profile within the "dynamic" EPP setting - remove the extra
+            # information so that the active EPP setting gets highlighted with
+            # its profile ignored.
+            if epp.startswith('dynamic'):
+                epps_active_fixup.add('dynamic')
+            else:
+                epps_active_fixup.add(epp)
+
         gov_lines = wrap_deduct_green(
             mark_unique_list(self.govs_avail, self.govs_active), wrap_width)
         epp_lines = wrap_deduct_green(
-            mark_unique_list(self.epps_avail, self.epps_active), wrap_width)
+            mark_unique_list(self.epps_avail, epps_active_fixup), wrap_width)
 
         nl = '\n'
         nl_indent = '\n' + indent
