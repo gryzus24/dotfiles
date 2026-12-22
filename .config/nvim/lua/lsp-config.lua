@@ -20,22 +20,30 @@ vim.lsp.config('jdtls', {
 
 vim.lsp.enable({'clangd', 'gopls', 'pyright', 'ts_ls', 'zls', 'jdtls'})
 
-vim.api.nvim_create_autocmd('BufWritePre',{
+vim.api.nvim_create_autocmd('BufWritePre', {
   pattern = {"*.zig", "*.zon"},
   callback = function(ev)
     vim.lsp.buf.format()
-  end
+  end,
 })
 
 vim.keymap.set('n', '<space>e', vim.diagnostic.open_float)
 vim.keymap.set('n', '[d', function()
   vim.diagnostic.jump(
-    {count = -1, severity = {min = vim.diagnostic.severity.INFO}, float = true}
+    {
+      count = -1,
+      severity = {min = vim.diagnostic.severity.INFO},
+      on_jump = vim.diagnostic.open_float,
+    }
   )
 end)
 vim.keymap.set('n', ']d', function()
   vim.diagnostic.jump(
-    {count = 1, severity = {min = vim.diagnostic.severity.INFO}, float = true}
+    {
+      count = 1,
+      severity = {min = vim.diagnostic.severity.INFO},
+      on_jump = vim.diagnostic.open_float,
+    }
   )
 end)
 vim.keymap.set('n', '<space>q', vim.diagnostic.setqflist)
@@ -61,10 +69,10 @@ vim.api.nvim_create_autocmd('LspAttach', {
       vim.lsp.buf.format({async = true})
     end, opts)
     vim.keymap.set({'n', 'v'}, '<c-n>', function()
-        vim.lsp.buf.selection_range(1)
+      vim.lsp.buf.selection_range(1)
     end, opts)
     vim.keymap.set({'n', 'v'}, '<c-p>', function()
-        vim.lsp.buf.selection_range(-1)
+      vim.lsp.buf.selection_range(-1)
     end, opts)
   end,
 })
