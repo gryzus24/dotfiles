@@ -151,6 +151,8 @@ bindsym Print                  exec --no-startup-id grim -l 9
 bindsym Shift+Print            exec --no-startup-id grim -l 9 -g "$(slurp)"
 bindsym Control+Shift+Print    exec --no-startup-id grim -l 9 -g "$(sway-prop rect)"
 
+bindsym $mod+F12               exec --no-startup-id grim -t jpeg -q 60 -g "$(slurp)" - | wl-copy
+
 ## == Workspaces ==============================================================
 
 set $ws1 "1"
@@ -217,7 +219,7 @@ bar {
     focused_workspace  $C4     $C3     $C6
     active_workspace   $C2     $C2     $C5
     inactive_workspace $B1     $B1     $C4
-    urgent_workspace   #2f343a #900000 $C6
+    urgent_workspace   $C4     #900000 $C6
     binding_mode       #2f343a #900000 $C6
   }
 }
